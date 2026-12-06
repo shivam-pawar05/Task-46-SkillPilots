@@ -1,0 +1,70 @@
+2026-12-06 04:53:12,506 
+--- Query 1 ---
+ORIGINAL : SELECT * FROM employees e WHERE e.employee_id = 100
+RULES    : INDEX_SELECTIVE_FILTER
+HINTED   : SELECT /*+ INDEX(E) */ * FROM employees e WHERE e.employee_id = 100
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,507 
+--- Query 2 ---
+ORIGINAL : SELECT * FROM customers c WHERE c.last_name LIKE '%son'
+RULES    : FULL_LEADING_WILDCARD
+HINTED   : SELECT /*+ FULL(C) */ * FROM customers c WHERE c.last_name LIKE '%son'
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,507 
+--- Query 3 ---
+ORIGINAL : SELECT * FROM employees e WHERE UPPER(e.last_name) = 'KING'
+RULES    : FULL_FUNCTION_ON_COLUMN
+HINTED   : SELECT /*+ FULL(E) */ * FROM employees e WHERE UPPER(e.last_name) = 'KING'
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,508 
+--- Query 4 ---
+ORIGINAL : SELECT e.last_name, d.department_name FROM employees e JOIN departments d ON e.department_id = d.department_id WHERE d.location_id = 1700
+RULES    : NL_SMALL_DRIVES_LARGE
+HINTED   : SELECT /*+ LEADING(D) USE_NL(E) */ e.last_name, d.department_name FROM employees e JOIN departments d ON e.department_id = d.department_id WHERE d.location_id = 1700
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,508 
+--- Query 5 ---
+ORIGINAL : SELECT o.order_id, i.product_id FROM orders o, order_items i WHERE o.order_id = i.order_id
+RULES    : HASH_JOIN_LARGE
+HINTED   : SELECT /*+ LEADING(O) USE_HASH(I) */ o.order_id, i.product_id FROM orders o, order_items i WHERE o.order_id = i.order_id
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,509 
+--- Query 6 ---
+ORIGINAL : SELECT o.order_id, c.cust_name FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE c.customer_id = 42
+RULES    : NL_FILTERED_DRIVES
+HINTED   : SELECT /*+ LEADING(C) USE_NL(O) */ o.order_id, c.cust_name FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE c.customer_id = 42
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,510 
+--- Query 7 ---
+ORIGINAL : SELECT c.cust_name, o.order_id, i.product_id, d.department_name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items i ON o.order_id = i.order_id JOIN departments d ON c.dept_id = d.department_id
+RULES    : LEADING_MULTI_JOIN
+HINTED   : SELECT /*+ LEADING(C O I D) USE_HASH(D) */ c.cust_name, o.order_id, i.product_id, d.department_name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items i ON o.order_id = i.order_id JOIN departments d ON c.dept_id = d.department_id
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,510 
+--- Query 8 ---
+ORIGINAL : SELECT department_id, COUNT(*), AVG(salary) FROM employees GROUP BY department_id
+RULES    : PARALLEL_FULL_SCAN_AGG
+HINTED   : SELECT /*+ FULL(EMPLOYEES) PARALLEL(EMPLOYEES 4) */ department_id, COUNT(*), AVG(salary) FROM employees GROUP BY department_id
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,511 
+--- Query 9 ---
+ORIGINAL : SELECT * FROM orders o WHERE o.status = 'OPEN' ORDER BY o.order_date DESC FETCH FIRST 10 ROWS ONLY
+RULES    : INDEX_SELECTIVE_FILTER, FIRST_ROWS_LIMIT
+HINTED   : SELECT /*+ INDEX(O) FIRST_ROWS(10) */ * FROM orders o WHERE o.status = 'OPEN' ORDER BY o.order_date DESC FETCH FIRST 10 ROWS ONLY
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : HINT_ADDED
+2026-12-06 04:53:12,511 
+--- Query 10 ---
+ORIGINAL : SELECT * FROM employees e, departments d
+RULES    : CARTESIAN_WARNING
+HINTED   : SELECT * FROM employees e, departments d
+PLAN     : (offline mode - run with --db to capture EXPLAIN PLAN)
+STATUS   : NO_CHANGE

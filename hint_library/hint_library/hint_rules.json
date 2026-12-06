@@ -1,0 +1,38 @@
+{
+  "INDEX_SELECTIVE_FILTER": {
+    "description": "Single table with equality/IN/BETWEEN filter -> encourage index access",
+    "hints": ["INDEX({alias})"]
+  },
+  "FULL_LEADING_WILDCARD": {
+    "description": "LIKE with leading wildcard cannot use a B-tree index -> full scan",
+    "hints": ["FULL({alias})"]
+  },
+  "FULL_FUNCTION_ON_COLUMN": {
+    "description": "Function applied to a column disables its index -> full scan",
+    "hints": ["FULL({alias})"]
+  },
+  "PARALLEL_FULL_SCAN_AGG": {
+    "description": "Unfiltered aggregate over a large table -> parallel full scan",
+    "hints": ["FULL({alias})", "PARALLEL({alias} 4)"]
+  },
+  "NL_SMALL_DRIVES_LARGE": {
+    "description": "Small table joined to large table -> small table drives nested loops",
+    "hints": ["LEADING({driver})", "USE_NL({inner})"]
+  },
+  "NL_FILTERED_DRIVES": {
+    "description": "Filtered table joined to large table -> filtered table drives nested loops",
+    "hints": ["LEADING({driver})", "USE_NL({inner})"]
+  },
+  "HASH_JOIN_LARGE": {
+    "description": "Two large tables, no selective filter -> hash join",
+    "hints": ["LEADING({driver})", "USE_HASH({inner})"]
+  },
+  "LEADING_MULTI_JOIN": {
+    "description": "3+ table join -> fix join order as written, hash join the last table",
+    "hints": ["LEADING({order})", "USE_HASH({inner})"]
+  },
+  "FIRST_ROWS_LIMIT": {
+    "description": "ROWNUM / FETCH FIRST present -> optimise for first rows",
+    "hints": ["FIRST_ROWS(10)"]
+  }
+}
